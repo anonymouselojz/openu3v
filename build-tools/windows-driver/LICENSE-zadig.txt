@@ -1,0 +1,37 @@
+Zadig - USB driver installer for Windows
+=========================================
+
+Copyright (c) 2010-2024 Pete Batard <pete@akeo.ie>
+
+Zadig is licensed under the GNU General Public License version 3
+(GPLv3). The bundled binary "zadig-2.9.exe" is redistributed AS-IS,
+unmodified, under the terms of that license.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+FULL LICENSE TEXT
+-----------------
+The complete GNU General Public License v3.0 is available at:
+    https://www.gnu.org/licenses/gpl-3.0.txt
+
+SOURCE CODE
+-----------
+Zadig is built on top of libwdi. The complete source code is
+available from the original maintainer at:
+    https://github.com/pbatard/libwdi
+    https://zadig.akeo.ie/
+
+In accordance with GPLv3 Section 6, a copy of the corresponding
+source code can also be requested from the U3V SDK distributor.
+
+NOTICE
+------
+This SDK package is NOT licensed under GPL. Only the bundled
+zadig-2.9.exe in this tools/ folder is GPL-licensed. The U3V SDK
+itself (libraries, headers, examples) has its own license terms.
+Distribution of GPL software alongside non-GPL software in the same
+package is permitted; the GPL license only applies to the GPL
+component (Zadig).

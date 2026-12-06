@@ -1,0 +1,54 @@
+# Line endings are decided here, not by whoever checked the tree out.
+#
+# Without this, a Windows checkout (core.autocrlf=true) turns every script into
+# CRLF, so a shell script copied to a Raspberry Pi or a Mac arrives with
+# carriage returns and dies on the first line with `env: 'bash\r'`.
+
+* text=auto
+
+# Anything a Unix shell, or a tool that reads a shebang, has to execute.
+*.sh      text eol=lf
+*.bash    text eol=lf
+Dockerfile*  text eol=lf
+*.mk      text eol=lf
+Makefile  text eol=lf
+
+# Build and source files: LF everywhere. MSVC and every editor in use reads LF
+# fine, so there is no reason for the repository to hold two conventions.
+*.c       text eol=lf
+*.h       text eol=lf
+*.cpp     text eol=lf
+*.hpp     text eol=lf
+*.txt     text eol=lf
+*.cmake   text eol=lf
+*.md      text eol=lf
+*.py      text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.json    text eol=lf
+*.glsl    text eol=lf
+*.vert    text eol=lf
+*.frag    text eol=lf
+*.qrc     text eol=lf
+*.ui      text eol=lf
+*.rules   text eol=lf
+*.rc      text eol=lf
+*.in      text eol=lf
+
+# Windows-only, and cmd.exe wants CRLF.
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.ps1     text eol=crlf
+
+# Binary blobs: never line-ending-converted, never diffed as text.
+*.png     binary
+*.ico     binary
+*.icns    binary
+*.zip     binary
+*.gz      binary
+*.tar     binary
+*.dll     binary
+*.lib     binary
+*.exe     binary
+*.so      binary
+*.dylib   binary

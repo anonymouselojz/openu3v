@@ -1,0 +1,30 @@
+// Generated from viewer.rc.in by CMake configure_file — do not edit directly.
+// Windows VERSIONINFO resource for u3v_viewer.exe.
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION    @U3V_VER_MAJOR@,@U3V_VER_MINOR@,@U3V_VER_PATCH@,0
+ PRODUCTVERSION @U3V_VER_MAJOR@,@U3V_VER_MINOR@,@U3V_VER_PATCH@,0
+ FILEFLAGSMASK  0x3fL
+ FILEFLAGS      0x0L
+ FILEOS         VOS__WINDOWS32
+ FILETYPE       VFT_APP
+ FILESUBTYPE    0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription",  "u3v_viewer"
+            VALUE "FileVersion",      "@U3V_VERSION@.0"
+            VALUE "InternalName",     "u3v_viewer"
+            VALUE "OriginalFilename", "u3v_viewer.exe"
+            VALUE "ProductName",      "u3v_viewer"
+            VALUE "ProductVersion",   "@U3V_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

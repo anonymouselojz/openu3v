@@ -1,0 +1,9 @@
+/* Generated from u3v_buildinfo.h.in by CMake configure_file — do not edit.
+ * Single source of truth for the u3v_get_version() string (same CMake vars
+ * feed the Windows VERSIONINFO resource). */
+#ifndef U3V_BUILDINFO_H
+#define U3V_BUILDINFO_H
+
+#define U3V_VERSION_FULL "@U3V_PRODUCT@ @U3V_VERSION@ (@U3V_DEVELOPER@)"
+
+#endif /* U3V_BUILDINFO_H */

@@ -1,0 +1,23 @@
+openu3v
+Copyright 2026 Joe Zou
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party software:
+
+  miniz (sdk/src/miniz*)
+    Copyright 2013-2014 RAD Game Tools and Valve Software
+    Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+    MIT License (see the header of sdk/src/miniz.c)
+
+  libusb (third_party/libusb/include/libusb.h; linked dynamically)
+    Copyright 2001 Johannes Erdfelt, 2007-2008 Daniel Drake,
+    2012 Pete Batard, 2012-2023 Nathan Hjelm, 2014-2020 Chris Dickens
+    GNU Lesser General Public License v2.1 or later
+    https://libusb.info/
+
+The Windows binary package additionally redistributes Zadig (GPLv3), an
+unmodified third-party driver installer, as a separate program; see
+build-tools/windows-driver/LICENSE-zadig.txt.
+
+The Qt viewer (gui/) links Qt 6 dynamically under the GNU LGPL v3.
