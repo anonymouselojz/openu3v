@@ -26,6 +26,9 @@ int u3v_usb_enumerate(u3v_device_info_t *info, int max_devices);
 u3v_status_t u3v_usb_open(u3v_usb_handle_t **handle, int device_index);
 void         u3v_usb_close(u3v_usb_handle_t *handle);
 
+/* USB vendor / product id of an open device. */
+u3v_status_t u3v_usb_get_ids(u3v_usb_handle_t *handle, uint16_t *vid, uint16_t *pid);
+
 /* Bulk transfer on control endpoint */
 u3v_status_t u3v_usb_control_write(u3v_usb_handle_t *handle,
                                     const uint8_t *data, uint32_t length,
@@ -49,6 +52,7 @@ u3v_status_t u3v_usb_event_read(u3v_usb_handle_t *handle,
 
 /* Get max packet sizes for stream endpoint */
 uint32_t u3v_usb_get_stream_max_transfer(u3v_usb_handle_t *handle);
+uint32_t u3v_usb_get_stream_packet_size(u3v_usb_handle_t *handle);
 
 /* Flush (discard) any pending data on the stream endpoint */
 void u3v_usb_stream_flush(u3v_usb_handle_t *handle);

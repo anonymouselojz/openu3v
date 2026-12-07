@@ -212,9 +212,22 @@ u3v_status_t u3v_camera_get_payload_size(u3v_camera_t *cam, uint32_t *size) {
 
 /* ---- Acquisition Control ---- */
 
+/* The public U3V_ACQ_MODE_* constants are indexes; the register value of each
+ * mode comes from the camera XML (regmap.acq_mode_values). */
+static uint32_t acq_mode_to_register(const u3v_camera_t *cam, uint32_t mode) {
+    return (mode < 3) ? cam->regmap.acq_mode_values[mode] : mode;
+}
+
+static uint32_t acq_mode_from_register(const u3v_camera_t *cam, uint32_t reg, uint32_t fallback) {
+    for (uint32_t m = 0; m < 3; m++)
+        if (cam->regmap.acq_mode_values[m] == reg) return m;
+    return fallback;
+}
+
 u3v_status_t u3v_camera_set_acq_mode(u3v_camera_t *cam, uint32_t mode) {
     if (!cam) return U3V_ERR_INVALID_PARAM;
-    u3v_status_t st = u3v_write_reg32(&cam->proto, cam->regmap.acq_mode, mode);
+    u3v_status_t st = u3v_write_reg32(&cam->proto, cam->regmap.acq_mode,
+                                      acq_mode_to_register(cam, mode));
     if (st == U3V_OK) cam->acq_mode_cache = mode;
     return st;
 }
@@ -263,9 +276,18 @@ static u3v_status_t camera_start_once(u3v_camera_t *cam) {
     u3v_read_reg32(&cam->proto, sirm + SIRM_REQ_TRAILER_SIZE, &req_trailer);
     u3v_read_reg64(&cam->proto, sirm + SIRM_REQ_PAYLOAD_SIZE, &req_payload);
 
-    /* Configure payload transfer parameters */
+    /* Configure payload transfer parameters: one payload transfer is as
+     * large as possible (the camera puts no limit on it; larger is better for
+     * its DMA), capped at the host's maximum and rounded down to a packet
+     * multiple; the remainder goes in the first final transfer. For images
+     * under the cap that is one transfer of (almost) the whole image. */
     uint32_t transfer_size = u3v_usb_get_stream_max_transfer(cam->usb);
+    uint32_t packet = u3v_usb_get_stream_packet_size(cam->usb);
     if (transfer_size == 0) transfer_size = 1024 * 1024;
+    if (packet == 0) packet = 1024;
+    if (req_payload > 0 && req_payload < transfer_size)
+        transfer_size = (uint32_t)req_payload - (uint32_t)(req_payload % packet);
+    if (transfer_size < packet) transfer_size = packet;
 
     uint32_t transfer_count = 0;
     uint32_t final1_size = 0;
@@ -310,7 +332,7 @@ static u3v_status_t camera_start_once(u3v_camera_t *cam) {
     if (cam->regmap.trigger_mode && u3v_read_reg32(&cam->proto, cam->regmap.trigger_mode, &v) == U3V_OK)
         cam->trigger_mode_cache = v;
     if (cam->regmap.acq_mode && u3v_read_reg32(&cam->proto, cam->regmap.acq_mode, &v) == U3V_OK)
-        cam->acq_mode_cache = v;
+        cam->acq_mode_cache = acq_mode_from_register(cam, v, cam->acq_mode_cache);
     if (cam->regmap.exposure_time && u3v_read_reg32(&cam->proto, cam->regmap.exposure_time, &v) == U3V_OK)
         cam->exposure_us_cache = v;
 

@@ -111,7 +111,8 @@ typedef struct {
 typedef struct u3v_plugin_ctx u3v_plugin_ctx_t;
 
 /* ---- Exported entry points ---- */
-/* Each plugin binary MUST export exactly these seven C symbols. */
+/* Each plugin binary MUST export these eight C symbols. u3v_plugin_attach()
+ * below is optional. */
 
 typedef const u3v_plugin_info_t* (*u3v_plugin_describe_fn)(void);
 typedef u3v_plugin_ctx_t*        (*u3v_plugin_create_fn)(void);
@@ -138,6 +139,77 @@ typedef u3v_status_t             (*u3v_plugin_param_get_value_fn)(u3v_plugin_ctx
                                                                    const char *name,
                                                                    void *value_out);
 
+/* ---- Optional entry point: camera attach ----------------------------------
+ *
+ * A plugin MAY also export u3v_plugin_attach(). Plugins without it load and
+ * run exactly as before; hosts without support for it never call it.
+ *
+ * The host calls it when the pipeline is bound to a camera (and again with
+ * camera == NULL when it is unbound, e.g. for offline processing of saved
+ * frames). The host calls it before the next u3v_plugin_process(), never
+ * concurrently with it.
+ *
+ * Return U3V_OK to process frames for this camera, or U3V_ERR_UNSUPPORTED to
+ * decline: the pipeline then skips this plugin while that camera is bound
+ * and frames pass through unchanged. A plugin decides for itself whether it
+ * runs when no camera is bound.
+ *
+ * The camera identity is reported by the host. It is suitable for selecting
+ * per-model calibration data; it is not a tamper-proof device identity.
+ */
+
+/* Camera identity handed to u3v_plugin_attach(). Read struct_size before
+ * reading any field added after the ones below. */
+typedef struct {
+    uint32_t struct_size;          /* sizeof(u3v_plugin_camera_t) of the host */
+    uint16_t vendor_id;            /* USB VID */
+    uint16_t product_id;           /* USB PID */
+    char     manufacturer[64];
+    char     model[64];
+    char     serial[64];
+    char     firmware_version[64];
+    uint32_t sensor_width;
+    uint32_t sensor_height;
+} u3v_plugin_camera_t;
+
+/* Camera controls a plugin can read and request changes to. */
+typedef enum {
+    U3V_CONTROL_EXPOSURE_US = 1,   /* exposure time, microseconds */
+    U3V_CONTROL_GAIN        = 2,   /* gain, camera units */
+} u3v_control_id_t;
+
+/* Bits for u3v_pipeline_allow_controls(). */
+#define U3V_CONTROL_MASK(id)    (1u << (id))
+#define U3V_CONTROL_MASK_ALL    (U3V_CONTROL_MASK(U3V_CONTROL_EXPOSURE_US) | \
+                                 U3V_CONTROL_MASK(U3V_CONTROL_GAIN))
+
+/* Services the host offers a plugin. Valid from u3v_plugin_attach() until
+ * the next u3v_plugin_attach() or u3v_plugin_destroy(). Read struct_size
+ * before using any member added after the ones below.
+ *
+ * request_control() does not touch the camera. It records the request; the
+ * host applies it after the current frame has passed the whole pipeline,
+ * on the same thread, at most once per control per frame, and only when the
+ * value differs from the current one. The latest request per frame wins.
+ * It returns U3V_ERR_UNSUPPORTED when no camera is bound or the application
+ * has not allowed plugins to change that control (the default).
+ *
+ * Notes for automatic-control plugins:
+ *   - A new exposure or gain shows up in the frames only after a few frames;
+ *     do not judge a change on the next frame.
+ *   - Do not run alongside the camera's own automatic exposure or gain.
+ */
+typedef struct u3v_plugin_host {
+    uint32_t struct_size;          /* sizeof(u3v_plugin_host_t) of the host */
+    void    *host_ctx;             /* pass back unchanged */
+    u3v_status_t (*get_control)(void *host_ctx, uint32_t id, uint32_t *value);
+    u3v_status_t (*request_control)(void *host_ctx, uint32_t id, uint32_t value);
+} u3v_plugin_host_t;
+
+typedef u3v_status_t (*u3v_plugin_attach_fn)(u3v_plugin_ctx_t *ctx,
+                                             const u3v_plugin_camera_t *camera,
+                                             const u3v_plugin_host_t *host);
+
 /* Convenience declarations for authors writing a plugin in this project. */
 U3V_PLUGIN_EXPORT const u3v_plugin_info_t* u3v_plugin_describe(void);
 U3V_PLUGIN_EXPORT u3v_plugin_ctx_t*        u3v_plugin_create(void);
@@ -154,6 +226,10 @@ U3V_PLUGIN_EXPORT u3v_status_t             u3v_plugin_param_set(u3v_plugin_ctx_t
 U3V_PLUGIN_EXPORT u3v_status_t             u3v_plugin_param_get_value(u3v_plugin_ctx_t *ctx,
                                                                        const char *name,
                                                                        void *value_out);
+/* Optional. */
+U3V_PLUGIN_EXPORT u3v_status_t             u3v_plugin_attach(u3v_plugin_ctx_t *ctx,
+                                                             const u3v_plugin_camera_t *camera,
+                                                             const u3v_plugin_host_t *host);
 
 #ifdef __cplusplus
 }

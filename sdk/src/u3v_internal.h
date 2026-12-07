@@ -21,6 +21,7 @@
 #include "u3v/u3v_usb.h"
 #include "u3v/u3v_protocol.h"
 #include "u3v/u3v_imx296.h"
+#include "u3v/u3v_pipeline.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -74,6 +75,11 @@ typedef struct {
     uint32_t acq_stop_value;
     uint32_t trigger_software_value;
     uint32_t device_reset_value;
+    /* Register value of each AcquisitionMode entry, indexed by the public
+     * U3V_ACQ_MODE_* constant (0 continuous, 1 single frame, 2 multi frame).
+     * Filled by the sensor defaults and overridden by the camera XML
+     * (<EnumEntry Name="Continuous"><Value>...</Value>). */
+    uint32_t acq_mode_values[3];
 } u3v_regmap_t;
 
 /* Camera handle — INTERNAL LAYOUT. Never expose in public headers. */
@@ -90,10 +96,18 @@ struct u3v_camera {
     uint32_t          acq_mode_cache;
     uint32_t          exposure_us_cache;
     /* u3v_camera_start() in trigger mode: 0 = plain start (default), 1 = one
-     * more stop/start cycle before it returns, needed by firmware before
-     * 2026-11 (U3V_ARMED_START=1 in the environment sets it for the process). */
+     * more stop/start cycle before it returns, needed by some cameras
+     * (U3V_ARMED_START=1 in the environment sets it for the process). */
     int               armed_start;
 };
+
+/* Pipeline <-> stream glue (u3v_pipeline.c). The stream hands the pipeline
+ * the camera's identity when it is bound, and the live camera only for the
+ * duration of one process call, so neither object ever dereferences the
+ * other after the application has destroyed it. */
+void         u3v_pipeline_bind_identity_(u3v_pipeline_t *pipe, u3v_camera_t *cam);
+u3v_status_t u3v_pipeline_process_with_camera_(u3v_pipeline_t *pipe, u3v_camera_t *cam,
+                                               const u3v_buffer_t *in, u3v_buffer_t *out);
 
 #ifdef __cplusplus
 }

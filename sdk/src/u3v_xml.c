@@ -258,6 +258,26 @@ static int get_feature_command_value(const char *xml, const char *feature_name, 
     return 1;
 }
 
+/* <Value> of the <EnumEntry Name="entry_name"> inside the <Enumeration
+ * Name="enum_name"> element. Entry names such as "Continuous" or "Off" recur
+ * in many enumerations, so the entry is looked up inside that element only.
+ * Returns 1 and sets *value when found. */
+static int get_enum_entry_value(const char *xml, const char *enum_name,
+                                const char *entry_name, uint32_t *value) {
+    const char *elem_end = NULL;
+    const char *elem = find_named_element(xml, enum_name, &elem_end);
+    if (!elem) return 0;
+    char pattern[128];
+    snprintf(pattern, sizeof(pattern), "Name=\"%s\"", entry_name);
+    const char *e = strstr(elem, pattern);
+    if (!e || e >= elem_end) return 0;
+    int val_len = 0;
+    const char *v = find_tag_value(xml, e, "Value", &val_len);
+    if (!v || v >= elem_end) return 0;
+    *value = (uint32_t)parse_hex_addr(v, val_len);
+    return 1;
+}
+
 /* Feature name mapping table */
 typedef struct {
     const char *names[4];  /* GenICam names to try (NULL-terminated) */
@@ -341,6 +361,16 @@ u3v_status_t u3v_xml_discover_registers(u3v_camera_t *cam) {
             uint32_t cv = 0;
             if (entry->has_value && get_feature_command_value(xml_z, name, &cv))
                 *(uint32_t *)((char *)&cam->regmap + entry->value_offset) = cv;
+        }
+    }
+
+    /* AcquisitionMode entry values: the register value of each public mode */
+    {
+        static const char *entry_names[3] = { "Continuous", "SingleFrame", "MultiFrame" };
+        for (int m = 0; m < 3; m++) {
+            uint32_t ev = 0;
+            if (get_enum_entry_value(xml_z, "AcquisitionMode", entry_names[m], &ev))
+                cam->regmap.acq_mode_values[m] = ev;
         }
     }
 

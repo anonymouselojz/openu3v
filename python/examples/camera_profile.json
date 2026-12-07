@@ -9,9 +9,9 @@
   },
   "isp": {
     "rgb.enabled": true,
-    "rgb.red_gain": 1.6,
+    "rgb.red_gain": 1.0,
     "rgb.green_gain": 1.0,
-    "rgb.blue_gain": 1.35,
+    "rgb.blue_gain": 1.0,
     "rgb.red_offset": 0,
     "rgb.green_offset": 0,
     "rgb.blue_offset": 0,

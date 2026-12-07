@@ -35,6 +35,10 @@ void u3v_regmap_init_imx296(u3v_regmap_t *regmap) {
     regmap->acq_stop_value     = 0;   /* AcquisitionStop executes with 0 */
     regmap->trigger_software_value = 1;
     regmap->device_reset_value = 1;
+    /* AcquisitionMode register values (camera XML): Continuous 2, SingleFrame 0, MultiFrame 1 */
+    regmap->acq_mode_values[U3V_ACQ_MODE_CONTINUOUS]   = 2;
+    regmap->acq_mode_values[U3V_ACQ_MODE_SINGLE_FRAME] = 0;
+    regmap->acq_mode_values[U3V_ACQ_MODE_MULTI_FRAME]  = 1;
     regmap->acq_frame_rate     = IMX296_REG_ACQ_FRAME_RATE;
     regmap->acq_frame_count    = IMX296_REG_ACQ_FRAME_COUNT;
     regmap->exposure_time      = IMX296_REG_EXPOSURE_TIME;
@@ -89,6 +93,9 @@ void u3v_regmap_init_basler(u3v_regmap_t *regmap) {
     regmap->acq_stop_value     = 0;
     regmap->trigger_software_value = 1;
     regmap->device_reset_value = 1;
+    regmap->acq_mode_values[U3V_ACQ_MODE_CONTINUOUS]   = 0;   /* overridden by the camera XML */
+    regmap->acq_mode_values[U3V_ACQ_MODE_SINGLE_FRAME] = 1;
+    regmap->acq_mode_values[U3V_ACQ_MODE_MULTI_FRAME]  = 2;
     regmap->acq_frame_rate     = 0x00000000ULL;  /* Not available — needs XML */
     regmap->acq_frame_count    = 0x00000000ULL;  /* Not available — needs XML */
     regmap->exposure_time      = 0x00000000ULL;  /* Not available — needs XML */

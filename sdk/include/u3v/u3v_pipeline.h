@@ -77,6 +77,31 @@ U3V_API u3v_status_t u3v_pipeline_set_enabled(u3v_pipeline_t *pipe, uint32_t ind
                                        int enabled);
 U3V_API int          u3v_pipeline_is_enabled(const u3v_pipeline_t *pipe, uint32_t index);
 
+/* Bind the pipeline to a camera, or unbind it with cam == NULL.
+ *
+ * Every loaded plugin that supports it is told which camera it is working
+ * for (plugins loaded later are told when they load); a plugin may decline
+ * a camera, in which case it is skipped and frames pass it unchanged.
+ *
+ * You only need this when you call u3v_pipeline_process() yourself.
+ * u3v_stream_set_pipeline() binds the stream's camera automatically, and
+ * frames taken with u3v_stream_grab_view() use that camera.
+ *
+ * The pipeline keeps `cam` for u3v_pipeline_process(): unbind (cam == NULL)
+ * before closing that camera. */
+U3V_API u3v_status_t u3v_pipeline_attach_camera(u3v_pipeline_t *pipe, u3v_camera_t *cam);
+
+/* Choose which camera controls plugins may change, as a combination of
+ * U3V_CONTROL_MASK(U3V_CONTROL_EXPOSURE_US) and
+ * U3V_CONTROL_MASK(U3V_CONTROL_GAIN) (or U3V_CONTROL_MASK_ALL).
+ *
+ * Default 0: plugins cannot change any camera setting. When allowed, a
+ * plugin's request is applied after the frame has passed the whole
+ * pipeline, on the calling thread, at most once per control per frame.
+ * Turn the camera's own automatic exposure/gain off while a plugin controls
+ * them. */
+U3V_API u3v_status_t u3v_pipeline_allow_controls(u3v_pipeline_t *pipe, uint32_t mask);
+
 /* Run the pipeline over `in`, producing `out`.
  *
  * Behaviour:

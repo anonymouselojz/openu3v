@@ -20,6 +20,7 @@ typedef struct {
     u3v_plugin_param_get_fn       param_get;
     u3v_plugin_param_set_fn       param_set;
     u3v_plugin_param_get_value_fn param_get_value;
+    u3v_plugin_attach_fn          attach;   /* optional: NULL if not exported */
 } u3v_plugin_vtable_t;
 
 /* Load `path`, resolve all entry points, and verify ABI version.

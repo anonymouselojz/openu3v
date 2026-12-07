@@ -208,6 +208,9 @@ void u3v_stream_destroy(u3v_stream_t *stream) {
 u3v_status_t u3v_stream_set_pipeline(u3v_stream_t *stream, u3v_pipeline_t *pipe) {
     if (!stream) return U3V_ERR_INVALID_PARAM;
     stream->pipeline = pipe;
+    /* Tell the plugins which camera they work for. Only the pipeline passed
+     * in is touched: a previously set one may already be destroyed. */
+    if (pipe) u3v_pipeline_bind_identity_(pipe, stream->cam);
     return U3V_OK;
 }
 
@@ -231,7 +234,8 @@ u3v_status_t u3v_stream_grab_view(u3v_stream_t *stream, u3v_buffer_t *out) {
     if (st != U3V_OK) return st;
 
     if (stream->pipeline) {
-        return u3v_pipeline_process(stream->pipeline, &stream->internal_raw, out);
+        return u3v_pipeline_process_with_camera_(stream->pipeline, stream->cam,
+                                                 &stream->internal_raw, out);
     }
     /* No pipeline: alias raw. Caller MUST NOT free out->data. */
     *out = stream->internal_raw;

@@ -29,7 +29,9 @@ static uint64_t mono_ms(void) {
 #define ASYNC_NUM_TRANSFERS 48              /* default queue depth (6 MB) */
 #define ASYNC_MAX_TRANSFERS 2048            /* 256 MB ceiling */
 #define ASYNC_BUF_SIZE      (128 * 1024)
-#define ASYNC_HDR_SIZE      ASYNC_BUF_SIZE  /* leader / trailer read in frame-shaped ring */
+#define ASYNC_HDR_SIZE      4096            /* leader / trailer read in frame-shaped ring: both
+                                               arrive as one short packet (52 / 32 bytes), a
+                                               packet-multiple request well above that is enough */
 #define ASYNC_MIN_FRAMES    32              /* frame-shaped ring floor: 32 images in flight
                                                (about 0.5 s at 60 fps), whatever num_buffers says */
 
@@ -68,6 +70,7 @@ struct u3v_usb_handle {
     int      iface_event;
     int      iface_stream;
     uint32_t stream_max_transfer;
+    uint32_t stream_packet_size;     /* wMaxPacketSize of the stream IN endpoint */
     async_stream_t *async;
     uint32_t async_queue_transfers;  /* ring depth for the next start; 0 = default */
     uint32_t async_frame_bytes;      /* != 0: ring shaped as leader/payload/trailer reads */
@@ -227,7 +230,11 @@ static void discover_endpoints(u3v_usb_handle_t *h, struct libusb_config_descrip
                 if ((ep->bmAttributes & LIBUSB_TRANSFER_TYPE_MASK) == LIBUSB_TRANSFER_TYPE_BULK &&
                     (ep->bEndpointAddress & LIBUSB_ENDPOINT_IN)) {
                     h->ep_stream_in = ep->bEndpointAddress;
-                    h->stream_max_transfer = ep->wMaxPacketSize;
+                    h->stream_packet_size  = ep->wMaxPacketSize;
+                    /* Largest payload transfer announced to the camera
+                     * (SIRM). Larger transfers suit the camera's DMA; 1 MB
+                     * is the usual host choice. */
+                    h->stream_max_transfer = 1024 * 1024;
                 }
             }
         }
@@ -395,22 +402,22 @@ u3v_status_t u3v_usb_stream_start_async(u3v_usb_handle_t *handle,
      * multiple ends with a short packet, which completes the read at the
      * payload size). It is switched off again with the ring so the sync
      * reads stay free.
-     * OFF unless U3V_RAW_IO=1, and then free-run only (raw_io_deny from the
-     * camera layer).
-     *  - In free-run, raw I/O keeps the host's reads continuous, which some
-     *    cameras need to avoid merged/short frames at high frame rates; a
-     *    small ring is fragile either way, hence ASYNC_MIN_FRAMES.
-     *  - On some cameras a free-run session on the raw pipe can leave the
-     *    next trigger-mode AcquisitionStart armed but ignoring triggers
-     *    (registers read back correctly; only Stop/Start revives it), so the
-     *    driver path is the default and raw I/O is never used in trigger
-     *    mode. */
+     * On by default in free-run and trigger mode. Raw I/O keeps the host's
+     * reads continuous, which some cameras need to avoid merged/short frames
+     * at high frame rates and while the host is in a power-saving state; a
+     * small ring is fragile either way, hence ASYNC_MIN_FRAMES.
+     * U3V_RAW_IO=0: driver path; =1: raw I/O in free-run only (for cameras
+     * whose trigger-mode start misbehaves after a raw free-run session);
+     * unset or =2: raw I/O in free-run and trigger mode. */
     handle->raw_io = 0;
     uint32_t payload_read = frame_bytes;
 #if defined(LIBUSB_API_VERSION) && (LIBUSB_API_VERSION >= 0x0100010C)
     {
         const char *env = getenv("U3V_RAW_IO");
-        int want = !handle->raw_io_deny && (env && env[0] == '1');
+        int want;
+        if (!env || env[0] == '\0' || env[0] == '2') want = 1;
+        else if (env[0] == '1')                        want = !handle->raw_io_deny;
+        else                                           want = 0;
         if (want && libusb_endpoint_supports_raw_io(handle->dev, handle->ep_stream_in) == 1) {
             int max_sz = libusb_get_max_raw_io_transfer_size(handle->dev, handle->ep_stream_in);
             int pkt    = libusb_get_max_packet_size(handle->device, handle->ep_stream_in);
@@ -423,6 +430,7 @@ u3v_status_t u3v_usb_stream_start_async(u3v_usb_handle_t *handle,
                     libusb_endpoint_set_raw_io(handle->dev, handle->ep_stream_in, 1) == 0) {
                     handle->raw_io = 1;
                     payload_read = rounded;
+                    fprintf(stderr, "u3v: stream pipe in raw I/O mode\n");
                 }
             }
         }
@@ -558,6 +566,15 @@ void u3v_usb_stream_set_frame_queue(u3v_usb_handle_t *handle, uint32_t num_frame
 void u3v_usb_stream_disable_async(u3v_usb_handle_t *handle) {
     if (!handle) return;
     handle->async_disabled = 1;
+}
+
+u3v_status_t u3v_usb_get_ids(u3v_usb_handle_t *handle, uint16_t *vid, uint16_t *pid) {
+    if (!handle || !handle->device || !vid || !pid) return U3V_ERR_INVALID_PARAM;
+    struct libusb_device_descriptor d;
+    if (libusb_get_device_descriptor(handle->device, &d) != 0) return U3V_ERR_USB_IO;
+    *vid = d.idVendor;
+    *pid = d.idProduct;
+    return U3V_OK;
 }
 
 void u3v_usb_close(u3v_usb_handle_t *handle) {
@@ -741,6 +758,11 @@ u3v_status_t u3v_usb_event_read(u3v_usb_handle_t *handle,
 uint32_t u3v_usb_get_stream_max_transfer(u3v_usb_handle_t *handle) {
     if (!handle) return 0;
     return handle->stream_max_transfer ? handle->stream_max_transfer : 1024 * 1024;
+}
+
+uint32_t u3v_usb_get_stream_packet_size(u3v_usb_handle_t *handle) {
+    if (!handle) return 0;
+    return handle->stream_packet_size ? handle->stream_packet_size : 1024;
 }
 
 void u3v_usb_stream_flush(u3v_usb_handle_t *handle) {

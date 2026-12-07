@@ -459,6 +459,7 @@ class Camera(_IspHost):
         self._buf: Optional[r.u3v_buffer_t] = None
         self._pipeline: Optional[r.u3v_pipeline_p] = None
         self._view: Optional[r.u3v_buffer_t] = None
+        self._plugin_controls = 0
         self._streaming = False
         self._acq_mode_touched = False
         self._stream_cfg = r.u3v_stream_config_t(
@@ -759,6 +760,9 @@ class Camera(_IspHost):
 
         pipe = _make_pipeline(plugin_dir)
         self._pipeline = pipe
+        if self._plugin_controls and r.pipeline_allow_controls is not None:
+            _check(r.pipeline_allow_controls(pipe, self._plugin_controls),
+                   "pipeline_allow_controls")
         self._invalidate_params()
         self._view = r.u3v_buffer_t()
         if self._stream is not None:
@@ -777,6 +781,27 @@ class Camera(_IspHost):
             self._pipeline = None
         self._invalidate_params()
         self._view = None
+
+    def allow_plugin_controls(self, exposure: bool = False,
+                              gain: bool = False) -> None:
+        """Let processing plugins change exposure and/or gain.
+
+        Off by default: plugins cannot change any camera setting. Only
+        plugins that implement automatic exposure/gain use this; turn the
+        camera's own automatic exposure off while a plugin controls it.
+        The choice is kept across ``enable_color()`` / ``disable_color()``.
+        """
+        mask = 0
+        if exposure:
+            mask |= r.U3V_CONTROL_MASK(r.U3V_CONTROL_EXPOSURE_US)
+        if gain:
+            mask |= r.U3V_CONTROL_MASK(r.U3V_CONTROL_GAIN)
+        if mask and r.pipeline_allow_controls is None:
+            raise U3VError(r.U3V_ERR_UNSUPPORTED, "allow_plugin_controls")
+        self._plugin_controls = mask
+        if self._pipeline is not None and r.pipeline_allow_controls is not None:
+            _check(r.pipeline_allow_controls(self._pipeline, mask),
+                   "pipeline_allow_controls")
 
     @property
     def color_enabled(self) -> bool:
@@ -1174,6 +1199,7 @@ __all__ = [
     "U3V_ERR_USB_IO", "U3V_ERR_TIMEOUT", "U3V_ERR_PROTOCOL", "U3V_ERR_NO_MEMORY",
     "U3V_ERR_NOT_CONNECTED", "U3V_ERR_BUSY", "U3V_ERR_ABORTED",
     "U3V_ERR_BUFFER_TOO_SMALL", "U3V_ERR_STREAM", "U3V_ERR_INCOMPLETE",
+    "U3V_ERR_UNSUPPORTED",
 ]
 
 # acquisition mode constants (GenICam semantics)
@@ -1215,3 +1241,4 @@ U3V_ERR_ABORTED          = r.U3V_ERR_ABORTED
 U3V_ERR_BUFFER_TOO_SMALL = r.U3V_ERR_BUFFER_TOO_SMALL
 U3V_ERR_STREAM           = r.U3V_ERR_STREAM
 U3V_ERR_INCOMPLETE       = r.U3V_ERR_INCOMPLETE
+U3V_ERR_UNSUPPORTED      = r.U3V_ERR_UNSUPPORTED

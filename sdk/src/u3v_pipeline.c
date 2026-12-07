@@ -9,8 +9,14 @@
  *     require memory for 2 frames (not N+1). Buffers are grown on demand.
  *   - Zero plugins loaded (or all disabled) -> shallow alias of `in`, no copy.
  *   - Not thread-safe by design: single stream thread owns the pipeline.
+ *   - Camera binding: plugins get the camera identity by value (copied), so
+ *     the pipeline keeps no camera pointer from a stream. A live camera is
+ *     only held for the duration of one process call (from the stream), or
+ *     when the application binds one explicitly with
+ *     u3v_pipeline_attach_camera().
  */
 #include "u3v/u3v_pipeline.h"
+#include "u3v_internal.h"
 #include "u3v_plugin_loader.h"
 #include <stdio.h>   /* snprintf — required by macOS strict C11 -std=gnu11 */
 #include <stdlib.h>
@@ -31,7 +37,10 @@ typedef struct {
     const u3v_plugin_info_t *info;
     u3v_plugin_ctx_t        *ctx;
     int                      enabled;
+    int                      declined;   /* plugin refused the bound camera */
 } plugin_slot_t;
+
+#define CONTROL_ID_MAX U3V_CONTROL_GAIN
 
 struct u3v_pipeline {
     plugin_slot_t slots[U3V_PIPELINE_MAX_PLUGINS];
@@ -41,7 +50,97 @@ struct u3v_pipeline {
     u3v_buffer_t  scratch[2];
     uint32_t      scratch_alloc[2];  /* current allocation size, tracked separately from
                                         u3v_buffer_t.size which we reset per frame */
+
+    /* Camera binding. */
+    u3v_plugin_camera_t camera;        /* identity copy; valid when has_camera */
+    int                 has_camera;
+    u3v_camera_t       *app_camera;    /* set only by u3v_pipeline_attach_camera() */
+    u3v_camera_t       *live_camera;   /* non-NULL only inside a process call */
+    u3v_plugin_host_t   host;
+
+    /* Plugin control requests. */
+    uint32_t      allowed_controls;    /* U3V_CONTROL_MASK bits, default 0 */
+    uint32_t      pending_controls;    /* requested during the current frame */
+    uint32_t      pending_value[CONTROL_ID_MAX + 1];
 };
+
+/* --- Host services offered to plugins --- */
+
+static int control_id_valid(uint32_t id) {
+    return id == U3V_CONTROL_EXPOSURE_US || id == U3V_CONTROL_GAIN;
+}
+
+static u3v_status_t host_get_control(void *host_ctx, uint32_t id, uint32_t *value) {
+    u3v_pipeline_t *p = (u3v_pipeline_t*)host_ctx;
+    if (!p || !value || !control_id_valid(id)) return U3V_ERR_INVALID_PARAM;
+    if (!p->live_camera) return U3V_ERR_UNSUPPORTED;
+    return id == U3V_CONTROL_EXPOSURE_US
+         ? u3v_camera_get_exposure(p->live_camera, value)
+         : u3v_camera_get_gain(p->live_camera, value);
+}
+
+static u3v_status_t host_request_control(void *host_ctx, uint32_t id, uint32_t value) {
+    u3v_pipeline_t *p = (u3v_pipeline_t*)host_ctx;
+    if (!p || !control_id_valid(id)) return U3V_ERR_INVALID_PARAM;
+    if (!p->live_camera || !(p->allowed_controls & U3V_CONTROL_MASK(id)))
+        return U3V_ERR_UNSUPPORTED;
+    p->pending_controls |= U3V_CONTROL_MASK(id);
+    p->pending_value[id] = value;          /* latest request in a frame wins */
+    return U3V_OK;
+}
+
+/* Apply the requests collected during one frame, then forget them. */
+static void apply_pending_controls(u3v_pipeline_t *p, u3v_camera_t *cam) {
+    uint32_t pending = p->pending_controls & p->allowed_controls;
+    p->pending_controls = 0;
+    if (!cam || !pending) return;
+    for (uint32_t id = 1; id <= CONTROL_ID_MAX; ++id) {
+        if (!(pending & U3V_CONTROL_MASK(id))) continue;
+        uint32_t want = p->pending_value[id], cur = 0;
+        if (id == U3V_CONTROL_EXPOSURE_US) {
+            if (u3v_camera_get_exposure(cam, &cur) == U3V_OK && cur == want) continue;
+            u3v_camera_set_exposure(cam, want);
+        } else {
+            if (u3v_camera_get_gain(cam, &cur) == U3V_OK && cur == want) continue;
+            u3v_camera_set_gain(cam, want);
+        }
+    }
+}
+
+/* Hand the current camera identity (or none) to one plugin. */
+static void attach_slot(u3v_pipeline_t *p, plugin_slot_t *s) {
+    s->declined = 0;
+    if (!s->vt.attach || !s->ctx) return;      /* plugin without attach support */
+    u3v_status_t st = s->vt.attach(s->ctx, p->has_camera ? &p->camera : NULL, &p->host);
+    s->declined = (st != U3V_OK);
+}
+
+static void bind_identity(u3v_pipeline_t *p, u3v_camera_t *cam) {
+    memset(&p->camera, 0, sizeof(p->camera));
+    p->has_camera = 0;
+    p->pending_controls = 0;
+    if (cam) {
+        const u3v_cam_info_t *ci = &cam->info;
+        p->camera.struct_size = (uint32_t)sizeof(p->camera);
+        if (cam->usb) u3v_usb_get_ids(cam->usb, &p->camera.vendor_id, &p->camera.product_id);
+        memcpy(p->camera.manufacturer,     ci->manufacturer,     sizeof(p->camera.manufacturer));
+        memcpy(p->camera.model,            ci->model,            sizeof(p->camera.model));
+        memcpy(p->camera.serial,           ci->serial,           sizeof(p->camera.serial));
+        memcpy(p->camera.firmware_version, ci->firmware_version, sizeof(p->camera.firmware_version));
+        p->camera.manufacturer[sizeof(p->camera.manufacturer) - 1]         = '\0';
+        p->camera.model[sizeof(p->camera.model) - 1]                       = '\0';
+        p->camera.serial[sizeof(p->camera.serial) - 1]                     = '\0';
+        p->camera.firmware_version[sizeof(p->camera.firmware_version) - 1] = '\0';
+        p->camera.sensor_width  = ci->sensor_width;
+        p->camera.sensor_height = ci->sensor_height;
+        p->has_camera = 1;
+    }
+    for (uint32_t i = 0; i < p->count; ++i) attach_slot(p, &p->slots[i]);
+}
+
+void u3v_pipeline_bind_identity_(u3v_pipeline_t *p, u3v_camera_t *cam) {
+    if (p) bind_identity(p, cam);
+}
 
 /* --- Scratch buffer management --- */
 
@@ -74,6 +173,10 @@ u3v_status_t u3v_pipeline_create(u3v_pipeline_t **out) {
     if (!out) return U3V_ERR_INVALID_PARAM;
     u3v_pipeline_t *p = (u3v_pipeline_t*)calloc(1, sizeof(*p));
     if (!p) return U3V_ERR_NO_MEMORY;
+    p->host.struct_size     = (uint32_t)sizeof(p->host);
+    p->host.host_ctx        = p;
+    p->host.get_control     = host_get_control;
+    p->host.request_control = host_request_control;
     *out = p;
     return U3V_OK;
 }
@@ -113,6 +216,7 @@ u3v_status_t u3v_pipeline_load(u3v_pipeline_t *p, const char *path) {
     slot->info    = info;
     slot->ctx     = ctx;
     slot->enabled = 1;
+    attach_slot(p, slot);   /* current camera, or none (offline) */
 
     sort_slots(p);
     return U3V_OK;
@@ -202,6 +306,21 @@ u3v_status_t u3v_pipeline_plugin_param_get_value(u3v_pipeline_t *p, uint32_t i,
     return s->vt.param_get_value(s->ctx, name, out);
 }
 
+u3v_status_t u3v_pipeline_attach_camera(u3v_pipeline_t *p, u3v_camera_t *cam) {
+    if (!p) return U3V_ERR_INVALID_PARAM;
+    p->app_camera = cam;
+    bind_identity(p, cam);
+    return U3V_OK;
+}
+
+u3v_status_t u3v_pipeline_allow_controls(u3v_pipeline_t *p, uint32_t mask) {
+    if (!p) return U3V_ERR_INVALID_PARAM;
+    if (mask & ~U3V_CONTROL_MASK_ALL) return U3V_ERR_INVALID_PARAM;
+    p->allowed_controls = mask;
+    p->pending_controls &= mask;
+    return U3V_OK;
+}
+
 u3v_status_t u3v_pipeline_set_enabled(u3v_pipeline_t *p, uint32_t i, int enabled) {
     if (!p || i >= p->count) return U3V_ERR_INVALID_PARAM;
     p->slots[i].enabled = enabled ? 1 : 0;
@@ -216,7 +335,8 @@ int u3v_pipeline_is_enabled(const u3v_pipeline_t *p, uint32_t i) {
 /* Count enabled plugins. */
 static uint32_t enabled_count(const u3v_pipeline_t *p) {
     uint32_t n = 0;
-    for (uint32_t i = 0; i < p->count; ++i) if (p->slots[i].enabled) ++n;
+    for (uint32_t i = 0; i < p->count; ++i)
+        if (p->slots[i].enabled && !p->slots[i].declined) ++n;
     return n;
 }
 
@@ -242,11 +362,10 @@ static int pfnc_compatible(uint32_t produces, uint32_t accepts) {
     return produces == accepts;
 }
 
-u3v_status_t u3v_pipeline_process(u3v_pipeline_t *p,
-                                    const u3v_buffer_t *in,
-                                    u3v_buffer_t *out)
+static u3v_status_t run_stages(u3v_pipeline_t *p,
+                               const u3v_buffer_t *in,
+                               u3v_buffer_t *out)
 {
-    if (!p || !in || !out) return U3V_ERR_INVALID_PARAM;
 
     /* Zero-plugin fast path: shallow alias. Caller MUST NOT free out->data. */
     if (enabled_count(p) == 0) {
@@ -262,7 +381,7 @@ u3v_status_t u3v_pipeline_process(u3v_pipeline_t *p,
 
     for (uint32_t i = 0; i < p->count; ++i) {
         plugin_slot_t *s = &p->slots[i];
-        if (!s->enabled) continue;
+        if (!s->enabled || s->declined) continue;
 
         if (!pfnc_compatible(current_pfnc, s->info->accepts_pfnc)) {
             /* Plugin refuses this format; skip it rather than abort so a
@@ -300,4 +419,25 @@ u3v_status_t u3v_pipeline_process(u3v_pipeline_t *p,
 
     *out = *stage_in;
     return U3V_OK;
+}
+
+u3v_status_t u3v_pipeline_process_with_camera_(u3v_pipeline_t *p, u3v_camera_t *cam,
+                                               const u3v_buffer_t *in, u3v_buffer_t *out)
+{
+    if (!p || !in || !out) return U3V_ERR_INVALID_PARAM;
+    p->pending_controls = 0;
+    p->live_camera = cam;
+    u3v_status_t st = run_stages(p, in, out);
+    p->live_camera = NULL;
+    if (st == U3V_OK) apply_pending_controls(p, cam);
+    else              p->pending_controls = 0;
+    return st;
+}
+
+u3v_status_t u3v_pipeline_process(u3v_pipeline_t *p,
+                                    const u3v_buffer_t *in,
+                                    u3v_buffer_t *out)
+{
+    if (!p) return U3V_ERR_INVALID_PARAM;
+    return u3v_pipeline_process_with_camera_(p, p->app_camera, in, out);
 }

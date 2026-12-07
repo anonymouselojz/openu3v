@@ -14,7 +14,7 @@
 #include <string.h>
 
 struct u3v_plugin_ctx {
-    int placeholder;  /* real plugins store per-instance state here */
+    int has_camera;   /* real plugins store per-instance state here */
 };
 
 static const u3v_plugin_info_t g_info = {
@@ -79,4 +79,25 @@ U3V_PLUGIN_EXPORT u3v_status_t u3v_plugin_param_get_value(u3v_plugin_ctx_t *ctx,
                                                   const char *name, void *value_out) {
     (void)ctx; (void)name; (void)value_out;
     return U3V_ERR_INVALID_PARAM;
+}
+
+/* Optional. Called with the camera this instance works for (NULL = no
+ * camera, e.g. processing saved frames). Return U3V_ERR_UNSUPPORTED to be
+ * skipped for this camera, for example when you only have calibration data
+ * for certain models:
+ *
+ *     if (camera && strcmp(camera->model, "MyModel") != 0)
+ *         return U3V_ERR_UNSUPPORTED;
+ *
+ * `host` lets the plugin read exposure/gain and request new values; the
+ * application decides whether such requests are honoured
+ * (u3v_pipeline_allow_controls). This sample accepts every camera. */
+U3V_PLUGIN_EXPORT u3v_status_t u3v_plugin_attach(u3v_plugin_ctx_t *ctx,
+                                                 const u3v_plugin_camera_t *camera,
+                                                 const u3v_plugin_host_t *host)
+{
+    (void)host;
+    if (!ctx) return U3V_ERR_INVALID_PARAM;
+    ctx->has_camera = (camera != NULL);
+    return U3V_OK;
 }

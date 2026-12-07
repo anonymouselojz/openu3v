@@ -29,6 +29,7 @@ typedef enum {
     U3V_ERR_BUFFER_TOO_SMALL  = -11,
     U3V_ERR_STREAM            = -12,
     U3V_ERR_INCOMPLETE        = -13,
+    U3V_ERR_UNSUPPORTED       = -14,
 } u3v_status_t;
 
 static inline const char* u3v_status_str(u3v_status_t s) {
@@ -47,6 +48,7 @@ static inline const char* u3v_status_str(u3v_status_t s) {
     case U3V_ERR_BUFFER_TOO_SMALL: return "Buffer too small";
     case U3V_ERR_STREAM:           return "Stream error";
     case U3V_ERR_INCOMPLETE:       return "Incomplete frame";
+    case U3V_ERR_UNSUPPORTED:      return "Not supported";
     default:                       return "Unknown error";
     }
 }

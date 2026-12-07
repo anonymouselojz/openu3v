@@ -36,6 +36,7 @@ U3V_ERR_ABORTED           = -10
 U3V_ERR_BUFFER_TOO_SMALL  = -11
 U3V_ERR_STREAM            = -12
 U3V_ERR_INCOMPLETE        = -13
+U3V_ERR_UNSUPPORTED       = -14
 
 _STATUS_NAMES = {
     U3V_OK: "OK",
@@ -52,6 +53,7 @@ _STATUS_NAMES = {
     U3V_ERR_BUFFER_TOO_SMALL: "Buffer too small",
     U3V_ERR_STREAM: "Stream error",
     U3V_ERR_INCOMPLETE: "Incomplete frame",
+    U3V_ERR_UNSUPPORTED: "Not supported",
 }
 
 
@@ -336,6 +338,14 @@ pipeline_process      = _bind("u3v_pipeline_process",      c_int, u3v_pipeline_p
 pipeline_set_enabled  = _bind("u3v_pipeline_set_enabled",  c_int, u3v_pipeline_p, c_uint32, c_int)
 pipeline_is_enabled   = _bind("u3v_pipeline_is_enabled",   c_int, u3v_pipeline_p, c_uint32)
 pipeline_plugin_info  = _bind("u3v_pipeline_plugin_info",  POINTER(u3v_plugin_info_t), u3v_pipeline_p, c_uint32)
+
+# Camera binding and plugin camera control (3.0.0+; None on older libraries).
+U3V_CONTROL_EXPOSURE_US = 1
+U3V_CONTROL_GAIN        = 2
+def U3V_CONTROL_MASK(control_id: int) -> int:
+    return 1 << control_id
+pipeline_attach_camera  = _bind_optional("u3v_pipeline_attach_camera",  c_int, u3v_pipeline_p, c_void_p)
+pipeline_allow_controls = _bind_optional("u3v_pipeline_allow_controls", c_int, u3v_pipeline_p, c_uint32)
 
 # Plugin parameter I/O (white balance, per-channel gain, gamma, CCM, ...). The
 # `value` pointer is interpreted per the parameter's declared type — read it

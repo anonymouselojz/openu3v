@@ -47,6 +47,7 @@ u3v_status_t u3v_plugin_handle_open(const char *path,
     vt.param_get       = (u3v_plugin_param_get_fn)      resolve(os, "u3v_plugin_param_get");
     vt.param_set       = (u3v_plugin_param_set_fn)      resolve(os, "u3v_plugin_param_set");
     vt.param_get_value = (u3v_plugin_param_get_value_fn)resolve(os, "u3v_plugin_param_get_value");
+    vt.attach          = (u3v_plugin_attach_fn)         resolve(os, "u3v_plugin_attach");  /* optional */
 
     if (!vt.describe || !vt.create || !vt.destroy || !vt.process ||
         !vt.param_count || !vt.param_get ||

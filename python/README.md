@@ -181,6 +181,10 @@ with u3v_cam.Camera() as cam:
   `U3V_PLUGIN_DIR` environment variable to load plugins from another location.
 - `disable_color()` reverts to raw single-channel capture.
 - `color_enabled` reports whether the pipeline is active.
+- `allow_plugin_controls(exposure=False, gain=False)` lets a plugin that
+  implements automatic exposure or gain change those camera settings. Off by
+  default: plugins never change camera settings unless you allow it. Turn the
+  camera's own automatic exposure off while a plugin controls it.
 - The demosaic operates on 8-bit Bayer input (`PFNC_BAYERRG8` / `GR8` / `GB8`
   / `BG8`); the Bayer phase is auto-detected from each frame.
 - Mono sensors are unaffected — the plugins pass non-Bayer frames through
@@ -239,7 +243,7 @@ Then convert when the acquisition is over:
 
 ```python
 with u3v_cam.Processor() as isp:
-    isp.set_white_balance(1.6, 1.0, 1.35)
+    isp.set_white_balance(1.0, 1.0, 1.0)   # replace with your calibrated gains
     isp.set_gamma(1.8)
     rgb = [isp.process(f, u3v_cam.PFNC_BAYERRG8) for f in frames]
 ```
@@ -276,7 +280,7 @@ with u3v_cam.Processor() as isp:
 ```json
 {
   "camera": { "width": 1024, "height": 600, "exposure_us": 8000, "gain": 16 },
-  "isp":    { "rgb.enabled": true, "rgb.red_gain": 1.6, "gamma.enabled": true,
+  "isp":    { "rgb.enabled": true, "rgb.red_gain": 1.0, "gamma.enabled": true,
               "gamma.value": 1.8 }
 }
 ```
