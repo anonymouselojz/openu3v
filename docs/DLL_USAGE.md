@@ -182,8 +182,8 @@ u3v_camera_start(cam);
 
 In trigger mode `u3v_camera_start()` returns once the camera is ready to act on
 triggers; the call takes about 0.15 s. Start issuing trigger pulses after it
-has returned. Cameras on earlier firmware need an additional readiness step:
-enable it with `u3v_camera_set_armed_start(cam, 1)` (the call then takes about
+has returned. If a camera does not act on the first trigger after the start,
+enable an additional readiness step with `u3v_camera_set_armed_start(cam, 1)` (the call then takes about
 0.4 s); `U3V_ARMED_START=1` in the environment sets the default for the whole
 process.
 
@@ -326,7 +326,7 @@ the library by itself (`cam.auto_restart`, on by default; `cam.restart_count`
 tells how often it happened). `cam.last_frame_block_id` is the camera's frame
 counter; a gap in it identifies a lost image. `cam.armed_start` (default
 `False`) enables the additional readiness step of `cam.start()` in trigger
-mode that cameras on earlier firmware need.
+mode, for a camera that does not act on the first trigger after the start.
 
 MultiFrame capture:
 ```python

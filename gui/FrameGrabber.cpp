@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 #include "FrameGrabber.h"
 #include "CameraController.h"
 #include "FrameKind.h"

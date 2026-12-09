@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """burst_capture_raw.py — capture a burst of raw frames into memory.
 
 Acquire N triggered (or free-run) frames as raw sensor data straight into a

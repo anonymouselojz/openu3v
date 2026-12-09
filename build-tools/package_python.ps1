@@ -57,6 +57,10 @@ foreach ($f in 'pyproject.toml','README.md') {
 }
 Get-ChildItem -Path "$Src\*" -File -Include 'run_*.bat','run_*.sh','install_deps.bat','install_deps.sh' -ErrorAction SilentlyContinue |
     Copy-Item -Destination $stage
+# License files (required with every distribution)
+foreach ($f in 'LICENSE','COPYING.LGPL-2.1','NOTICE') {
+    Copy-Item -Force (Join-Path $repoRoot $f) (Join-Path $stage $f)
+}
 
 # Kill pycache
 Get-ChildItem -Path $stage -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue |

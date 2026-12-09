@@ -8,11 +8,12 @@ version = "3.0.0"
 description = "Python interface for the U3V Camera SDK (USB3 Vision)"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "Proprietary" }
+license = { text = "LGPL-2.1-or-later WITH openu3v plugin exception (see LICENSE)" }
 authors = [{ name = "Joe Zou" }]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",

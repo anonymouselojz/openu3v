@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 /**
  * u3v_stream.c - Image streaming engine implementation
  */
@@ -80,16 +82,15 @@ struct u3v_stream {
     uint8_t            *rot_buf;        /* scratch for straightening a recovered payload; lazy */
     u3v_pipeline_t     *pipeline;       /* optional; borrowed, not owned */
     u3v_buffer_t        internal_raw;   /* backing storage for u3v_stream_grab_view */
-    int                 auto_restart;   /* restart a camera that stopped sending, from grab */
+    int                 auto_restart;   /* automatic restart from grab on long silence */
     uint32_t            silent_ms;      /* consecutive wait with no data at all */
     int                 broken_frame;   /* last grab returned a broken frame (-13 / -6) */
     uint32_t            restart_count;  /* automatic restarts performed */
 };
 
-/* A camera that has stopped sending comes back only after
- * AcquisitionStop + AcquisitionStart. When auto_restart is on, the stream
- * issues that pair itself in free-run, once the silence clearly exceeds the
- * frame period. Never in trigger mode: a quiet endpoint is normal between
+/* Automatic restart: when auto_restart is on and a free-running device sends
+ * nothing for clearly longer than its frame period, the stream issues
+ * AcquisitionStop + AcquisitionStart itself. Never in trigger mode: a quiet endpoint is normal between
  * triggers, and restarting a camera under a running external pulse train
  * only spends pulses. Never in single/multi-frame acquisition either. */
 #define AUTO_RESTART_MIN_SILENCE_MS 250
@@ -161,8 +162,8 @@ u3v_status_t u3v_stream_create(u3v_stream_t **stream, u3v_camera_t *cam,
     /* Receive queue: room for num_buffers images (plus their headers) while
      * the application is busy. The USB layer floors this at its default.
      * transfer_size 0 (auto) or at least one payload selects whole-image
-     * reads: one read per image, which is the shape the camera copes with
-     * best. A smaller explicit size selects fixed-size reads. */
+     * reads: one read per image, the default. A smaller explicit size selects
+     * fixed-size reads. */
     if (s->payload_size > 0 &&
         (s->config.transfer_size == 0 || s->config.transfer_size >= s->payload_size)) {
         s->config.transfer_size = s->payload_size;
@@ -270,10 +271,11 @@ u3v_status_t u3v_stream_grab(u3v_stream_t *stream, u3v_buffer_t *buf) {
     /* --- 1. Read Leader packet (with resync) ---
      * Reads that do not start with a leader are not thrown away: they are kept
      * in buf->data as a circular window of the most recent payload_size bytes.
-     * The camera can deliver a frame as [payload][leader][trailer]; when a
-     * leader then turns up part-way through a read with a full payload already
-     * accumulated, that accumulated data is the frame and only the trailer is
-     * still to come. A leader at the start of a read is the normal case. */
+     * If a leader turns up part-way through a read with a full payload already
+     * accumulated, that accumulated data is taken as the frame (order
+     * [payload][leader][trailer]) and only the trailer is still to come; the
+     * trailer's block ID must match. A leader at the start of a read is the
+     * normal case. */
     uint32_t payload_total = stream->payload_size;
     if (payload_total > buf->size) return U3V_ERR_BUFFER_TOO_SMALL;
 

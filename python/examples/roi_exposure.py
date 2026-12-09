@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """roi_exposure.py — sweep ROI / exposure / gain combinations.
 
 Verifies that parameter writes are honoured by the firmware and that the

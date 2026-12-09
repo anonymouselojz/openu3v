@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 /**
  * u3v_basler.h - Basler daA1280-54um Camera Register Definitions
  *

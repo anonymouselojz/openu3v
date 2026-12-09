@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026 Joe Zou
 """USB3 Vision camera SDK — Python interface.
 
 Quick start::
@@ -1026,9 +1028,9 @@ class Camera(_IspHost):
     @property
     def armed_start(self) -> bool:
         """Cycle the acquisition once more inside ``start()`` in trigger mode
-        (default ``False``), so that cameras on earlier firmware act on the
-        first trigger they receive; this adds about 200 ms to the start.
-        Cameras on current firmware do not need it. ``U3V_ARMED_START=1`` in
+        (default ``False``), for a camera that does not act on the first
+        trigger after the start; this adds about 200 ms to the start.
+        Most cameras do not need it. ``U3V_ARMED_START=1`` in
         the environment sets the default for the whole process.
         """
         if r.camera_get_armed_start is None:

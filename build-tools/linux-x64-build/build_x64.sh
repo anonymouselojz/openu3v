@@ -92,6 +92,8 @@ cp sdk/examples/basic_capture.c "$PKG_DIR/examples/" 2>/dev/null || true
 cp sdk/examples/multi_frame_capture.c "$PKG_DIR/examples/" 2>/dev/null || true
 # User guides
 cp docs/DLL_USAGE.md docs/TRIGGER_USAGE.md "$PKG_DIR/docs/" 2>/dev/null || true
+cp sdk/examples/LICENSE "$PKG_DIR/examples/" 2>/dev/null || true
+cp LICENSE COPYING.LGPL-2.1 NOTICE "$PKG_DIR/"   # required with every distribution
 
 cat > "$PKG_DIR/run_viewer.sh" <<'EOF'
 #!/usr/bin/env bash

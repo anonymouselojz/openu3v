@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026 Joe Zou
 """Locate and load the u3v_cam shared library on Windows / Linux."""
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 /**
  * u3v_camera.c - High-level camera control implementation
  */
@@ -361,11 +363,9 @@ u3v_status_t u3v_camera_start(u3v_camera_t *cam) {
     u3v_status_t st = camera_start_once(cam);
     if (st != U3V_OK) return st;
 
-    /* Trigger mode, armed start: on some older camera firmware the first
-     * AcquisitionStart after streaming in the other mode can leave the camera
-     * armed but not acting on triggers, while the next start works. With
-     * armed start on, the library cycles Stop/Start here, before the caller
-     * issues any trigger, so no pulse is spent on it. Off by default
+    /* Trigger mode, armed start: with armed start on, the library cycles
+     * Stop/Start once more here, before the caller issues any trigger, so
+     * the device is ready for the first pulse. Off by default
      * (u3v_camera_set_armed_start / U3V_ARMED_START=1). The settle wait
      * applies to either start. */
     if (cam->trigger_mode_cache != 0) {

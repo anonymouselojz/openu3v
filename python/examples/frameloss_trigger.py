@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """Triggered frame-loss test, 1 to 8 cameras streaming together.
 
 What it does

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """viewer_pyqt.py — PyQt6 + pyqtgraph live viewer.
 
 Reference implementation, intended to be copied and modified.  Shows live

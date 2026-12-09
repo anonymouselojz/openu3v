@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 /**
  * u3v_types.h - Public SDK types: status codes, pixel formats, buffers.
  */

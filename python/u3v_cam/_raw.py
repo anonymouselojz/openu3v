@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026 Joe Zou
 """1:1 ctypes binding to the U3V Camera SDK C API.
 
 Mirrors the public headers under ``include/u3v/`` of the C SDK distribution.

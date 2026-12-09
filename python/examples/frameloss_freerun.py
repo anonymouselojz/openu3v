@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """Free-run frame-loss test, one or more cameras streaming together.
 
 What it does

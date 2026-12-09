@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 /**
  * u3v_usb.c - USB transport layer implementation (libusb backend)
  *
@@ -402,12 +404,10 @@ u3v_status_t u3v_usb_stream_start_async(u3v_usb_handle_t *handle,
      * multiple ends with a short packet, which completes the read at the
      * payload size). It is switched off again with the ring so the sync
      * reads stay free.
-     * On by default in free-run and trigger mode. Raw I/O keeps the host's
-     * reads continuous, which some cameras need to avoid merged/short frames
-     * at high frame rates and while the host is in a power-saving state; a
-     * small ring is fragile either way, hence ASYNC_MIN_FRAMES.
-     * U3V_RAW_IO=0: driver path; =1: raw I/O in free-run only (for cameras
-     * whose trigger-mode start misbehaves after a raw free-run session);
+     * On by default in free-run and trigger mode: raw I/O keeps the host's
+     * reads continuous, including at high frame rates and under power-saving
+     * plans. The ring keeps at least ASYNC_MIN_FRAMES images queued.
+     * U3V_RAW_IO=0: driver path; =1: raw I/O in free-run only;
      * unset or =2: raw I/O in free-run and trigger mode. */
     handle->raw_io = 0;
     uint32_t payload_read = frame_bytes;
@@ -494,8 +494,7 @@ void u3v_usb_stream_stop_async(u3v_usb_handle_t *handle) {
     for (int i = 0; i < as->num_transfers; i++) if (as->transfers[i].status == 0) pending++;
 
     /* Reads the host controller already owns may not come back on cancel
-     * alone (seen with raw I/O): reset the pipe, which completes them, and
-     * wait again. */
+     * alone (raw I/O): reset the pipe, which completes them, and wait again. */
     if (pending) {
         libusb_clear_halt(handle->dev, handle->ep_stream_in);
         for (int retry = 0; retry < 30; retry++) {

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """basic_capture.py — Python counterpart of examples/basic_capture.c.
 
 Discover → open → configure → capture 5 frames → save the first as PGM.

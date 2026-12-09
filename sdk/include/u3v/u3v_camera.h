@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 /**
  * u3v_camera.h - High-level camera control API
  *
@@ -74,10 +76,9 @@ U3V_API u3v_status_t u3v_camera_start(u3v_camera_t *cam);
 U3V_API u3v_status_t u3v_camera_stop(u3v_camera_t *cam);
 
 /* Armed start (default off). When enabled, u3v_camera_start() in trigger
- * mode cycles the acquisition once more before it returns, so that cameras
- * on earlier firmware act on the first trigger they receive; this adds about
- * 200 ms to the start. Cameras on current firmware do not need it. The
- * environment variable U3V_ARMED_START=1 sets the default for a process. */
+ * mode cycles the acquisition once more before it returns, so that the device
+ * is ready for the first trigger it receives; this adds about 200 ms to the
+ * start. Most devices do not need it. The environment variable U3V_ARMED_START=1 sets the default for a process. */
 U3V_API u3v_status_t u3v_camera_set_armed_start(u3v_camera_t *cam, int enable);
 U3V_API int          u3v_camera_get_armed_start(const u3v_camera_t *cam);
 U3V_API u3v_status_t u3v_camera_get_frame_rate(u3v_camera_t *cam, uint32_t *fps);

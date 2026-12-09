@@ -1,7 +1,9 @@
 openu3v
 Copyright 2026 Joe Zou
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This product is licensed under the GNU Lesser General Public License 2.1 or
+later with the openu3v plugin exception; the examples are licensed under
+the MIT License (see LICENSE and COPYING.LGPL-2.1).
 
 This product includes third-party software:
 

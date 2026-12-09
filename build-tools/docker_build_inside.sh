@@ -73,6 +73,8 @@ done
 
 # User guides
 cp docs/DLL_USAGE.md docs/TRIGGER_USAGE.md "$PKG_DIR/docs/" 2>/dev/null || true
+cp sdk/examples/LICENSE "$PKG_DIR/examples/" 2>/dev/null || true
+cp LICENSE COPYING.LGPL-2.1 NOTICE "$PKG_DIR/"   # required with every distribution
 
 # Convenience launcher
 cat > "$PKG_DIR/run_viewer.sh" <<'EOF'

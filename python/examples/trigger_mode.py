@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """trigger_mode.py — software-trigger demo.
 
 Configures the camera for software trigger, fires N triggers,

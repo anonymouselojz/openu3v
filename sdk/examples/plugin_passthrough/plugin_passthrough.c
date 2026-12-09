@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Joe Zou */
 /**
  * plugin_passthrough.c - Minimal ISP plugin: memcpy the input into the output.
  *

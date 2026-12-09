@@ -106,9 +106,16 @@ Copy-Item -Force `
     (Join-Path $repoRoot 'sdk\examples\multi_frame_capture.c') `
     (Join-Path $stage 'examples')
 
+Copy-Item -Force (Join-Path $repoRoot 'sdk\examples\LICENSE') (Join-Path $stage 'examples')
+
 # docs/ — user guides
 foreach ($d in 'DLL_USAGE.md','TRIGGER_USAGE.md') {
     Copy-Item -Force (Join-Path $repoRoot "docs\$d") (Join-Path $stage 'docs')
+}
+
+# License files (required with every distribution)
+foreach ($f in 'LICENSE','COPYING.LGPL-2.1','NOTICE') {
+    Copy-Item -Force (Join-Path $repoRoot $f) $stage
 }
 
 # tools/ — WinUSB driver installer (Zadig) required for first-time Windows

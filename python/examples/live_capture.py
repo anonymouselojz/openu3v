@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Joe Zou
 """live_capture.py — continuous capture with FPS / dropped-frame statistics.
 
 Continuous capture example.  Runs in headless

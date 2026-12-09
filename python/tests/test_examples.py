@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026 Joe Zou
 """Smoke tests for the shipped examples — no camera required.
 
 The capture examples need hardware, so only their syntax and command-line

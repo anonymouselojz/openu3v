@@ -255,8 +255,8 @@ source above.
 
 Start the trigger pulses only after `u3v_camera_start()` / `cam.start()` has
 returned. In trigger mode the call takes about 0.15 s and returns once the
-camera is ready to act on triggers. Cameras on earlier firmware need an
-additional readiness step: enable it with `u3v_camera_set_armed_start(cam, 1)`
+camera is ready to act on triggers. If a camera does not act on the first
+trigger after the start, enable an additional readiness step with `u3v_camera_set_armed_start(cam, 1)`
 / `cam.armed_start = True` (the call then takes about 0.4 s).
 
 ### 4.1 C

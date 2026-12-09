@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Joe Zou */
 #include "MainWindow.h"
 #include "ImageView.h"
 #include "ParameterPanel.h"

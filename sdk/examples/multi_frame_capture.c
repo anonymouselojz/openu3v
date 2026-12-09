@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (C) 2026 Joe Zou */
 /**
  * multi_frame_capture.c - USB3 Vision Camera SDK example
  *
