@@ -1,7 +1,6 @@
-# U3V Camera SDK — External Trigger Usage Guide
+# openu3v — External Trigger Usage Guide
 
-**Version:** 2.3.2
-**Camera in this package:** U3V-CAM-IMX296
+**Reference camera:** InnoMaker U3V1456-60GM / U3V1456-60GC (IMX296)
 
 This document is applicable to any U3V-compliant camera supported by
 openu3v. Wiring, host code, and SDK trigger
@@ -13,8 +12,8 @@ Common trigger sources covered: Arduino, Raspberry Pi, NVIDIA Jetson,
 STM32 / ESP32 / generic microcontroller, TTL function generator, and
 24 V PLC output.
 
-For the electrical and timing spec of the camera in this package, see
-the **U3V-CAM-IMX296 User Manual, Chapter 3** (Trigger & Strobe Timing)
+For the electrical and timing spec of the reference camera, see its
+**User Manual, Chapter 3** (Trigger & Strobe Timing)
 and **Chapter 4.4** (Trigger IN Circuit Diagrams).
 
 ---
@@ -22,11 +21,11 @@ and **Chapter 4.4** (Trigger IN Circuit Diagrams).
 ## 1. Sensor-Specific Reference Values
 
 The following values change per camera model. Values below apply
-to **U3V-CAM-IMX296**. When integrating another camera in the family
+to **U3V1456-60GM/GC**. When integrating another camera in the family
 (e.g. IMX585, IMX9281), replace them with the numbers from that
 camera's User Manual, Chapter 3.
 
-| Parameter | U3V-CAM-IMX296 | Manual reference |
+| Parameter | U3V1456-60GM/GC | Manual reference |
 |---|---|---|
 | Full-ROI resolution | 1456 x 1088 | Ch. 1.2 |
 | Max frame rate @ full ROI (MONO8) | 60 fps | Ch. 1.2 |
@@ -50,7 +49,7 @@ T >= ExposureTime + FrameReadoutTime
 T >= 1 / MaxFrameRate(currentROI)
 ```
 
-- For U3V-CAM-IMX296 at full ROI: T >= max(Exposure + 16.7 ms, 16.7 ms)
+- For U3V1456-60GM/GC at full ROI: T >= max(Exposure + 16.7 ms, 16.7 ms)
   — max ~60 fps.
 - Reduced-height ROIs raise the ceiling proportionally (frame rate is
   inversely proportional to active rows).

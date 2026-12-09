@@ -1,6 +1,4 @@
-# U3V Camera SDK — Library Usage Guide
-
-**Version:** 2.3.2
+# openu3v — Library Usage Guide
 
 This guide covers how to integrate and deploy the U3V Camera library
 (`u3v_cam.dll` / `libu3v_cam.so` / `libu3v_cam.dylib`) in your own
@@ -13,12 +11,12 @@ application. If you only need the Python interface, jump to
 
 | Package | Library file | Import library / header |
 |---|---|---|
-| `u3v-sdk-2.3.2-windows-x64.zip` | `bin/u3v_cam.dll` (+ `bin/libusb-1.0.dll`) | `lib/u3v_cam.lib`, `include/u3v/*.h` |
-| `u3v-sdk-2.3.2-linux-x64.tar.gz` | `lib/libu3v_cam.so.2.3.2` (+ SONAME symlinks) | `include/u3v/*.h` |
-| `u3v-sdk-2.3.2-linux-arm64.tar.gz` | Same layout as x64 | Same |
-| `u3v-sdk-2.3.2-macos-arm64.zip` | `lib/libu3v_cam.2.3.2.dylib` (+ symlinks) | `include/u3v/*.h` |
-| `u3v-sdk-2.3.2-macos-x64.zip` | Same layout as arm64 | Same |
-| `u3v-sdk-2.3.2-python.zip` | Native libraries for all five platforms bundled inside | Not required — Python wraps them |
+| `u3v-sdk-<version>-windows-x64.zip` | `bin/u3v_cam.dll` (+ `bin/libusb-1.0.dll`) | `lib/u3v_cam.lib`, `include/u3v/*.h` |
+| `u3v-sdk-<version>-linux-x64.tar.gz` | `lib/libu3v_cam.so.<version>` (+ SONAME symlinks) | `include/u3v/*.h` |
+| `u3v-sdk-<version>-linux-arm64.tar.gz` | Same layout as x64 | Same |
+| `u3v-sdk-<version>-macos-arm64.zip` | `lib/libu3v_cam.<version>.dylib` (+ symlinks) | `include/u3v/*.h` |
+| `u3v-sdk-<version>-macos-x64.zip` | Same layout as arm64 | Same |
+| `u3v-sdk-<version>-python.zip` | Native libraries for all five platforms bundled inside | Not required — Python wraps them |
 
 Optional processing plugins (for example colour processing, distributed
 separately) are loaded from `bin/plugins/` on every platform.
@@ -239,8 +237,8 @@ plugins/            (optional, only if you use processing plugins)
 ### Linux (x64 or ARM64)
 Install to your app's rpath or a system location such as `/usr/local/lib/`:
 ```
-libu3v_cam.so.2.3.2
-libu3v_cam.so.2          (symlink to libu3v_cam.so.2.3.2)
+libu3v_cam.so.<version>
+libu3v_cam.so.2          (symlink to libu3v_cam.so.<version>)
 plugins/                 (optional)
 ```
 Run `sudo ldconfig` after installing to `/usr/local/lib/`.
@@ -250,7 +248,7 @@ libusb-1.0 must be provided by the distro (`libusb-1.0-0`).
 Copy inside your `.app` bundle's `Contents/Frameworks/` or install to
 `/usr/local/lib/`:
 ```
-libu3v_cam.2.3.2.dylib
+libu3v_cam.<version>.dylib
 libu3v_cam.2.dylib       (symlink)
 libu3v_cam.dylib         (symlink)
 plugins/                 (optional)
@@ -284,7 +282,7 @@ The Python package bundles the native library for every supported
 platform. No separate C library install is required.
 
 ```bash
-pip install u3v-sdk-2.3.2-python.zip
+pip install u3v-sdk-<version>-python.zip
 ```
 
 ```python
@@ -347,11 +345,11 @@ pip install "u3v_cam[viewer]"    # PyQt6 + pyqtgraph
 
 ## 6. Binary compatibility
 
-The library preserves ABI within the 2.x line — SONAME
-`libu3v_cam.so.2` (Linux) / current version `2` (macOS) does not change
-across minor releases. Application code linked against 2.1.x or 2.2.x
-runs against 2.3.2 without recompile; drop the new library file in
-place of the old one.
+The library keeps a stable ABI: the SONAME `libu3v_cam.so.2` (Linux) /
+compatibility version `2` (macOS) does not change between releases.
+Application code linked against an earlier release
+runs against later releases with the same SONAME without recompiling;
+drop the new library file in place of the old one.
 
 ---
 

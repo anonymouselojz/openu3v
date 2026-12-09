@@ -1,7 +1,6 @@
-# U3V Camera SDK — 外部触发使用指南
+# openu3v — 外部触发使用指南
 
-**版本：** 2.2.6
-**本包相机：** U3V-CAM-IMX296
+**参考相机：** InnoMaker U3V1456-60GM / U3V1456-60GC (IMX296)
 
 本文适用于 openu3v 支持的任何符合 U3V 标准的相机。接线、
 主控代码、SDK 触发配置在所有型号间完全一致；只有 §1 的
@@ -11,19 +10,19 @@
 覆盖的触发源：Arduino、Raspberry Pi、NVIDIA Jetson、STM32 / ESP32
 / 通用单片机、TTL 函数发生器、24 V 工业 PLC 输出。
 
-本包相机的电气与时序规格参见
-**《U3V-CAM-IMX296 User Manual》第 3 章 Trigger & Strobe Timing**
+参考相机的电气与时序规格参见其
+**《User Manual》第 3 章 Trigger & Strobe Timing**
 以及 **第 4.4 章 Trigger IN Circuit Diagrams**。
 
 ---
 
 ## 1. 传感器特定参数
 
-下列参数会随相机型号变化。以下为 **U3V-CAM-IMX296** 的数值。
+下列参数会随相机型号变化。以下为 **U3V1456-60GM/GC** 的数值。
 后续换到家族里其他相机（如 IMX585、IMX9281），照对应 User Manual
 第 3 章替换即可。
 
-| 参数 | U3V-CAM-IMX296 | 手册出处 |
+| 参数 | U3V1456-60GM/GC | 手册出处 |
 |---|---|---|
 | 全 ROI 分辨率 | 1456 × 1088 | 第 1.2 节 |
 | 全 ROI 最大帧率（MONO8）| 60 fps | 第 1.2 节 |
@@ -46,7 +45,7 @@ T ≥ 曝光时间 + 单帧读出时间
 T ≥ 1 / 当前 ROI 最大帧率
 ```
 
-- U3V-CAM-IMX296 全 ROI: T ≥ max(曝光 + 16.7 ms, 16.7 ms) — 上限约 60 fps。
+- U3V1456-60GM/GC 全 ROI: T ≥ max(曝光 + 16.7 ms, 16.7 ms) — 上限约 60 fps。
 - 缩小 ROI 高度可按比例提高上限。
 - 快过上限的触发会被丢弃。
 

@@ -7,7 +7,7 @@ a separate shared library.
   Debian/Ubuntu, `brew install libusb` on macOS). CMake finds it through
   pkg-config.
 - **Windows:** only the header is in this repository. Download the libusb
-  Windows binaries (1.0.27 or later) from
+  Windows binaries (1.0.28 or later; 1.0.30 is the tested version) from
   https://github.com/libusb/libusb/releases and copy the MSVC x64 files to:
 
   ```
