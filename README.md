@@ -38,6 +38,13 @@ files it writes.
 | Linux (glibc) | x64, arm64 (Raspberry Pi 5, Jetson) |
 | macOS | arm64, x64 |
 
+## Download
+
+Prebuilt packages for every platform above, and a Python package that
+bundles all of them, are on the
+[releases page](https://github.com/anonymouselojz/openu3v/releases/latest).
+To build from source instead, see [Building](#building).
+
 ## Repository layout
 
 ```

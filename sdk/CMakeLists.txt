@@ -42,7 +42,8 @@ else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(LIBUSB REQUIRED libusb-1.0)
     set(LIBUSB_INCLUDE_DIR ${LIBUSB_INCLUDE_DIRS})
-    set(LIBUSB_LIBRARY ${LIBUSB_LIBRARIES})
+    # Full paths, so a libusb outside the default search path (Homebrew) links.
+    set(LIBUSB_LIBRARY ${LIBUSB_LINK_LIBRARIES})
 endif()
 
 # --- SDK library ---

@@ -1,0 +1,121 @@
+# Builds openu3v on every supported platform. On a version tag (v*) it also
+# publishes the packages as a GitHub release.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    paths: ["sdk/**", "python/**", "build-tools/ci/**", ".github/workflows/release.yml"]
+    tags: ["v*"]
+  pull_request:
+    paths: ["sdk/**", "python/**", "build-tools/ci/**", ".github/workflows/release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIBUSB_VERSION: "1.0.30"
+
+jobs:
+  build:
+    name: ${{ matrix.plat }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { plat: windows-x64, os: windows-2022 }
+          - { plat: linux-x64,   os: ubuntu-22.04 }
+          - { plat: linux-arm64, os: ubuntu-22.04-arm }
+          - { plat: macos-arm64, os: macos-15 }
+          - { plat: macos-x64,   os: macos-15-intel }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: libusb (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          curl -fsSL -o libusb.7z "https://github.com/libusb/libusb/releases/download/v${LIBUSB_VERSION}/libusb-${LIBUSB_VERSION}.7z"
+          7z x -olibusb-bin libusb.7z >/dev/null
+          mkdir -p third_party/libusb/lib/x64
+          cp libusb-bin/VS2022/MS64/dll/libusb-1.0.dll libusb-bin/VS2022/MS64/dll/libusb-1.0.lib third_party/libusb/lib/x64/
+
+      - name: libusb (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libusb-1.0-0-dev pkg-config
+
+      - name: libusb (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libusb pkg-config
+
+      - name: Build and package
+        run: build-tools/ci/package.sh "${{ matrix.plat }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.plat }}
+          path: |
+            dist/openu3v-*.zip
+            dist/openu3v-*.tar.gz
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pylibs-${{ matrix.plat }}
+          path: dist/pylibs/${{ matrix.plat }}
+          if-no-files-found: error
+
+  python:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pylibs-*
+          path: pylibs-in
+      - name: Assemble the Python package
+        run: |
+          mkdir -p dist/pylibs
+          for d in pylibs-in/pylibs-*; do mv "$d" "dist/pylibs/${d##*/pylibs-}"; done
+          build-tools/ci/package_python.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-python
+          path: dist/openu3v-*-python.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, python]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the library version
+        run: |
+          VER="$(sed -n 's/^project(u3v_cam_sdk VERSION \([0-9.]*\).*/\1/p' sdk/CMakeLists.txt)"
+          [ "v$VER" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} != v$VER"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pkg-*
+          path: out
+          merge-multiple: true
+      - name: Checksums
+        run: cd out && sha256sum openu3v-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" out/* \
+            --title "openu3v ${GITHUB_REF_NAME#v}" \
+            --notes-file build-tools/ci/release_notes.md
