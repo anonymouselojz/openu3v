@@ -20,8 +20,10 @@ macOS.
 
 | Camera | Status |
 |---|---|
-| InnoMaker U3V1456-60GM / U3V1456-60GC (Sony IMX296, mono / colour) | Verified, tested on every release |
-| InnoMaker U3V1280-144GM (OmniVision OV9281) | Supported |
+| [InnoMaker U3V-CAM-IMX296-M](https://www.inno-maker.com/product/u3v-imx296-gs/) (Sony IMX296 global shutter, mono) | Verified, tested on every release |
+| [InnoMaker U3V-CAM-IMX296-C](https://www.inno-maker.com/product/u3v-cam-imx296-c/) (Sony IMX296 global shutter, colour) | Verified, tested on every release |
+| [InnoMaker U3V-CAM-GMAX4002-M](https://www.inno-maker.com/product/u3v-cam-gmax4002-m/) (Gpixel GMAX4002 global shutter, mono) | Supported |
+| [InnoMaker U3V-CAM-GMAX4002-C](https://www.inno-maker.com/product/u3v-cam-gmax4002-c/) (Gpixel GMAX4002 global shutter, colour) | Supported |
 | Other USB3 Vision cameras | Image acquisition and the basic settings read from the camera's own description file; coverage is being extended |
 
 Using a camera that is not listed? Run `u3v_probe` (see
