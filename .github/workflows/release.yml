@@ -34,11 +34,14 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      - name: Python dependencies
+        run: python -m pip install --quiet numpy
 
       - name: libusb (Windows)
         if: runner.os == 'Windows'
@@ -77,7 +80,7 @@ jobs:
     needs: build
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           pattern: pylibs-*
@@ -100,7 +103,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Tag matches the library version
         run: |
           VER="$(sed -n 's/^project(u3v_cam_sdk VERSION \([0-9.]*\).*/\1/p' sdk/CMakeLists.txt)"
