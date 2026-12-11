@@ -130,7 +130,7 @@ PYSTAGE="$DIST/pysmoke-$PLAT"
 rm -rf "$PYSTAGE"; mkdir -p "$PYSTAGE/u3v_cam/_libs"
 cp python/u3v_cam/*.py "$PYSTAGE/u3v_cam/"
 cp -R "$PYLIB" "$PYSTAGE/u3v_cam/_libs/$PLAT"
-PY="$(command -v python3 || command -v python)"
+PY="$(command -v python || command -v python3)"
 (cd "$PYSTAGE" && "$PY" -c "import u3v_cam; v = u3v_cam.sdk_version(); print('loaded:', v); assert '$VER' in v")
 rm -rf "$PYSTAGE"
 
