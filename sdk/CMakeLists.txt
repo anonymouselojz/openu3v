@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(u3v_cam_sdk VERSION 3.0.0 LANGUAGES C)
+project(u3v_cam_sdk VERSION 3.0.1 LANGUAGES C)
 if(WIN32)
     enable_language(RC)   # for the VERSIONINFO resource (version.rc)
 endif()

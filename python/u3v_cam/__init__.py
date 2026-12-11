@@ -28,7 +28,7 @@ import numpy as np
 from . import _raw as r
 from ._loader import plugin_dir as _default_plugin_dir
 
-__version__ = "3.0.0"
+__version__ = "3.0.1"
 
 
 # --------------------------------------------------------------------------
@@ -88,7 +88,7 @@ def _sdk_at_exit() -> None:
 # Discovery
 # --------------------------------------------------------------------------
 def sdk_version() -> str:
-    """Native SDK version/identity string, e.g. 'U3V Camera SDK 3.0.0 (Joe Zou)'.
+    """Native SDK version/identity string, e.g. 'U3V Camera SDK 3.0.1 (Joe Zou)'.
     This is the compiled library's version; ``u3v_cam.__version__`` is the
     Python wrapper's."""
     return r.get_version().decode("utf-8", "replace")

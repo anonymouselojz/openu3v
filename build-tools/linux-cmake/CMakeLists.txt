@@ -7,7 +7,7 @@
 # U3V_API surface (see below); tool builds (U3V_BUILD_TOOLS=ON) export all.
 
 cmake_minimum_required(VERSION 3.16)
-project(u3v_cam_linux VERSION 3.0.0 LANGUAGES C CXX)
+project(u3v_cam_linux VERSION 3.0.1 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

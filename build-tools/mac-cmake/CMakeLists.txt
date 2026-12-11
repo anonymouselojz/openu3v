@@ -10,7 +10,7 @@
 # from the command line to override (e.g. -DCMAKE_OSX_ARCHITECTURES=arm64).
 
 cmake_minimum_required(VERSION 3.16)
-project(u3v_cam_mac VERSION 3.0.0 LANGUAGES C CXX)
+project(u3v_cam_mac VERSION 3.0.1 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -95,7 +95,7 @@ endif()
 
 option(U3V_BUILD_GUI "Build Qt6 GUI viewer" ON)
 if(U3V_BUILD_GUI)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets)   # respects CMAKE_PREFIX_PATH
+    find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)   # respects CMAKE_PREFIX_PATH
 endif()
 
 # --- SDK shared library ---
@@ -213,7 +213,7 @@ if(U3V_BUILD_GUI)
     # Contents/Frameworks/ with Qt + plugins.
     add_executable(u3v_viewer MACOSX_BUNDLE ${GUI_SOURCES} ${GUI_HEADERS})
     target_include_directories(u3v_viewer PRIVATE ${GUI_DIR})
-    target_link_libraries(u3v_viewer PRIVATE Qt6::Widgets u3v_cam)
+    target_link_libraries(u3v_viewer PRIVATE Qt6::Widgets Qt6::OpenGLWidgets u3v_cam)
 
     set_target_properties(u3v_viewer PROPERTIES
         MACOSX_BUNDLE_BUNDLE_NAME "U3V Viewer"

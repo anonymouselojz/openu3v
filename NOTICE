@@ -18,8 +18,10 @@ This product includes third-party software:
     GNU Lesser General Public License v2.1 or later
     https://libusb.info/
 
-The Windows binary package additionally redistributes Zadig (GPLv3), an
-unmodified third-party driver installer, as a separate program; see
-build-tools/windows-driver/LICENSE-zadig.txt.
-
-The Qt viewer (gui/) links Qt 6 dynamically under the GNU LGPL v3.
+  Qt 6 (used by the viewer u3v_viewer; linked dynamically)
+    Copyright The Qt Company Ltd. and other contributors
+    GNU Lesser General Public License v3
+    https://www.qt.io/ ; source code: https://download.qt.io/archive/qt/
+    The Windows and macOS binary packages include the unmodified Qt runtime
+    libraries next to the viewer, so they can be replaced with another
+    compatible Qt build.
