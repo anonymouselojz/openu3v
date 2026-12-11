@@ -81,7 +81,13 @@ jobs:
           cache: true
 
       - name: Build and package
-        run: build-tools/ci/package.sh "${{ matrix.plat }}"
+        run: |
+          set -o pipefail
+          if ! build-tools/ci/package.sh "${{ matrix.plat }}" 2>&1 | tee build.log; then
+            # Surface the end of the log as an annotation (readable without signing in).
+            echo "::error title=${{ matrix.plat }} build failed::$(tail -n 40 build.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
